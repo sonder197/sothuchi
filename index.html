@@ -84,7 +84,7 @@ input[type=text],input[type=password],input[type=date],input[type=email]{width:1
     <button data-a="tab" data-x="hist" id="n-hist">Lịch sử</button>
     <button class="fab" data-a="sheet" data-x="" aria-label="Thêm khoản">+</button>
     <button data-a="tab" data-x="cap" id="n-cap">Trần</button>
-    <button data-a="tab" data-x="debt" id="n-debt">Thẻ &amp; nợ</button>
+    <button data-a="tab" data-x="debt" id="n-debt">Tài sản</button>
   </nav>
 </div>
 <div id="sh" hidden><div id="shc"></div></div>
@@ -94,7 +94,7 @@ input[type=text],input[type=password],input[type=date],input[type=email]{width:1
 /* ===== Firebase: điền apiKey (Project settings > General > Web API Key) để bật đăng nhập và đồng bộ thật ===== */
 const FB={key:'AIzaSyC74mhxASnc6Ra9pVYNL7nZy7hSMVMcHjY',db:'https://sothuchi-91a96-default-rtdb.asia-southeast1.firebasedatabase.app'};
 const mem={},ls={get(k){try{const v=localStorage.getItem(k);return v===null?mem[k]:v}catch(e){return mem[k]}},set(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}};
-const DEF=()=>({goal:3000000,inc:20000000,saved:{},tx:[],rec:[{id:1,n:'Tiền nhà',a:4500000,g:'nha',i:'Thuê nhà',s:'cash',from:1,to:5},{id:2,n:'Trả góp hoãn thi',a:1335000,g:'nh',i:'Thanh toán trả góp',s:'cash',from:5,to:10,end:'2027-05'},{id:3,n:'Trả góp vé máy bay',a:600000,g:'nh',i:'Thanh toán trả góp',s:'cash',from:5,to:10,end:'2026-12'}],skip:{},wk:[],acc:[{id:'cash',n:'Tiền mặt / TK lương',k:'cash'},{id:'c1',n:'Thẻ 40tr',k:'card',lim:40000000},{id:'c2',n:'Thẻ 20tr',k:'card',lim:20000000},{id:'c3',n:'Thẻ 55tr',k:'card',lim:55000000},{id:'od',n:'Thấu chi',k:'od',lim:80000000,rate:7.4}],g:[
+const DEF=()=>({goal:3000000,inc:20000000,saved:{},tx:[],rec:[{id:1,n:'Tiền nhà',a:4500000,g:'nha',i:'Thuê nhà',s:'cash',from:1,to:5},{id:2,n:'Trả góp hoãn thi',a:1335000,g:'nh',i:'Thanh toán trả góp',s:'cash',from:5,to:10,end:'2027-05'},{id:3,n:'Trả góp vé máy bay',a:600000,g:'nh',i:'Thanh toán trả góp',s:'cash',from:5,to:10,end:'2026-12'}],skip:{},wk:[],sav:[],inv:[],acc:[{id:'cash',n:'Tiền mặt / TK lương',k:'cash'},{id:'c1',n:'Thẻ 40tr',k:'card',lim:40000000},{id:'c2',n:'Thẻ 20tr',k:'card',lim:20000000},{id:'c3',n:'Thẻ 55tr',k:'card',lim:55000000},{id:'od',n:'Thấu chi',k:'od',lim:80000000,rate:7.4}],g:[
 {id:'an',n:'Ăn uống',e:'🍜',cap:3600000,it:['Cafe','Đi chợ/siêu thị','Ăn trưa','Ăn sáng','Ăn tiệm','Ăn tối']},
 {id:'dl',n:'Đi lại',e:'🛵',cap:700000,it:['Gửi xe','Xăng xe','Rửa xe','Sửa chữa, bảo dưỡng xe','Bảo hiểm xe','Taxi/thuê xe']},
 {id:'tp',n:'Trang phục',e:'👕',cap:800000,it:['Quần áo','Phụ kiện khác','Giày dép']},
@@ -112,7 +112,7 @@ const DEF=()=>({goal:3000000,inc:20000000,saved:{},tx:[],rec:[{id:1,n:'Tiền nh
 const INC=[['Lương',0],['Lương ngoài',0],['Bố mẹ cho',1],['Cashback',1],['Thu khác',1]];
 const CL=['#ff6699','#ffb347','#6ad1a3','#7aa7ff','#c58cff','#ffd36b','#ff9a8b','#8fd4e8'];
 const MAP={'nha|Điện nước, wifi':['dv','Điện'],'nha|Đồ đạc':['nha','Mua sắm đồ đạc'],'gop|Hoãn thi':['nh','Thanh toán trả góp'],'gop|Vé máy bay':['nh','Thanh toán trả góp'],'an|Đi chợ':['an','Đi chợ/siêu thị'],'an|Ăn trưa, tối':['an','Ăn trưa'],'tp|Giày':['tp','Giày dép'],'tp|Phụ kiện':['tp','Phụ kiện khác'],'ht|Vui chơi':['ht','Vui chơi giải trí'],'sk|Thể thao, yoga':['sk','Thể thao'],'dl|Grab, taxi':['dl','Taxi/thuê xe'],'kh|Quà, hiếu hỉ':['hh','Biếu tặng'],'kh|Lãi thấu chi':['nh','Lãi thấu chi']};
-const norm=d=>{d.tx=d.tx||[];d.saved=d.saved||{};d.acc=d.acc||DEF().acc;if(!d.rec)d.rec=DEF().rec;d.skip=d.skip||{};d.wk=d.wk||[];d.g=(d.g||[]).map(g=>({...g,it:g.it||[]}));
+const norm=d=>{d.tx=d.tx||[];d.saved=d.saved||{};d.acc=d.acc||DEF().acc;if(!d.rec)d.rec=DEF().rec;d.skip=d.skip||{};d.wk=d.wk||[];d.sav=d.sav||[];d.inv=d.inv||[];d.g=(d.g||[]).map(g=>({...g,it:g.it||[]}));
   if((d.v||0)<3){const nd=DEF().g;d.g.forEach(o=>{const g=nd.find(x=>x.id===o.id)||(o.id==='gop'&&nd.find(x=>x.id==='nh'));if(g){g.cap=o.cap;if(o.id!=='gop')o.it.forEach(n=>{if(!MAP[o.id+'|'+n]&&!g.it.includes(n))g.it.push(n)})}else nd.push(o)});
     d.tx=d.tx.map(t=>{const m=t.t==='chi'&&MAP[t.g+'|'+t.i];return m?{...t,g:m[0],i:m[1]}:t});d.g=nd;d.v=3}
   return d};
@@ -181,7 +181,7 @@ function set(){
   return`<h1>Cài đặt</h1><div class="c"><button class="row" data-a="inc"><span>Mức thu dự kiến mỗi tháng</span><b>${fmt(S.inc)} ✎</b></button><button class="row" data-a="goal"><span>Mục tiêu tiết kiệm mỗi tháng</span><b>${fmt(S.goal)} ✎</b></button><button class="row" data-a="exp"><span>Xuất sao lưu (JSON)</span><b>↓</b></button><button class="row" data-a="expCsv"><span>Tải dữ liệu về (CSV, mở bằng Excel)</span><b>↓</b></button><button class="row" data-a="misa" style="border:0"><span>Nhập lịch sử từ file MISA (.xlsx)</span><b>↑</b></button><button class="row" data-a="impBtn"><span>Nhập sao lưu</span><b>↑</b></button><button class="row" data-a="out" style="border:0"><span>Đăng xuất</span><b>→</b></button></div><div class="c"><h2>Khoản định kỳ</h2><div class="mut">Đến ngày, app nhắc bạn xác nhận ghi khoản chi.</div>${S.rec.map(r=>`<button class="row" data-a="recEdit" data-x="${r.id}"><span>${esc(r.n)}<br><small class="mut">từ ngày ${r.from}${r.to?' đến '+r.to:''}${r.end?', hết '+r.end:''}</small></span><b>${fmt(r.a)} ✎</b></button>`).join('')}<div class="mut" style="margin-top:8px">Thêm khoản mới: mở một khoản chi trong Lịch sử và chọn "Đặt làm khoản định kỳ".</div></div>
   <div class="c mut">${FB.key?'Đang đồng bộ với Firebase.':'Đang ở chế độ offline: dữ liệu chỉ lưu trên trình duyệt này. Điền apiKey Firebase ở đầu file để đồng bộ.'}</div>`;
 }
-function R(){$('#v').innerHTML=({home,hist,cap,set,debt:debtV})[view]();['home','hist','cap','debt'].forEach(k=>$('#n-'+k).classList.toggle('on',k===view))}
+function R(){$('#v').innerHTML=({home,hist,cap,set,debt:assetV})[view]();['home','hist','cap','debt'].forEach(k=>$('#n-'+k).classList.toggle('on',k===view))}
 /* ---- thêm / sửa giao dịch ---- */
 function readSheet(){const a=$('#amt');if(a){sd.a=a.value;sd.note=$('#note').value;sd.d=$('#dt').value}}
 function drawSheet(){
@@ -204,10 +204,26 @@ const wkName=w=>w.i||(grp(w.g)||{}).n;
 function remind(){
   const now=today(),cm=now.slice(0,7),dd=+now.slice(8);
   const rs=S.rec.filter(r=>dd>=r.from&&(!r.end||cm<=r.end)&&!S.skip[r.id+'|'+cm]&&!S.tx.some(t=>t.r===r.id&&t.d.startsWith(cm)));
-  const cs=S.acc.filter(a=>a.k==='card'&&dd>=(a.d1||5)).map(a=>[a,cardDue(a)]).filter(x=>x[1]>0);
-  if(!rs.length&&!cs.length)return'';
-  return`<div class="c"><h2>🔔 Đến hạn ghi chép</h2>${rs.map(r=>`<div class="row"><span><b>${esc(r.n)}</b> ${fmt(r.a)}<br><small class="mut">${r.to?(dd>r.to?'đã quá hạn ngày '+r.to:'hạn ngày '+r.to):'từ ngày '+r.from}</small></span><span><button class="chip on" data-a="recDo" data-x="${r.id}">Ghi</button><button class="chip" data-a="recSkip" data-x="${r.id}">Bỏ qua</button></span></div>`).join('')}${cs.map(x=>`<div class="row"><span><b>Trả ${esc(x[0].n)}</b> ${fmt(x[1])}<br><small class="mut">hạn ngày ${x[0].d2||10}${dd>(x[0].d2||10)?', đã quá hạn':''}</small></span><button class="chip on" data-a="payNow" data-x="${x[0].id}" data-y="${x[1]}">Ghi trả</button></div>`).join('')}</div>`}
+  const cs=S.acc.filter(a=>a.k==='card'&&dd>=(a.d1||5)).map(a=>[a,cardDue(a)]).filter(x=>x[1]>0),sv=S.sav.filter(b=>{const k=dif(now,b.e);return k<=7&&k>=-30});
+  if(!rs.length&&!cs.length&&!sv.length)return'';
+  return`<div class="c"><h2>🔔 Đến hạn ghi chép</h2>${rs.map(r=>`<div class="row"><span><b>${esc(r.n)}</b> ${fmt(r.a)}<br><small class="mut">${r.to?(dd>r.to?'đã quá hạn ngày '+r.to:'hạn ngày '+r.to):'từ ngày '+r.from}</small></span><span><button class="chip on" data-a="recDo" data-x="${r.id}">Ghi</button><button class="chip" data-a="recSkip" data-x="${r.id}">Bỏ qua</button></span></div>`).join('')}${cs.map(x=>`<div class="row"><span><b>Trả ${esc(x[0].n)}</b> ${fmt(x[1])}<br><small class="mut">hạn ngày ${x[0].d2||10}${dd>(x[0].d2||10)?', đã quá hạn':''}</small></span><button class="chip on" data-a="payNow" data-x="${x[0].id}" data-y="${x[1]}">Ghi trả</button></div>`).join('')}${sv.map(b=>`<div class="row"><span><b>Sổ ${esc(b.n)}</b> ${fmt(b.p)}<br><small class="mut">${dif(now,b.e)>=0?'đến hạn ngày '+fmtD(b.e):'đã đến hạn ngày '+fmtD(b.e)}</small></span><button class="chip on" data-a="goSav">Xem sổ</button></div>`).join('')}</div>`}
 function wkCard(){const r=wkRange();return`<div class="c"><h2>Trần tuần này</h2><div class="mut">${r[0].slice(8)}/${r[0].slice(5,7)} đến ${r[1].slice(8)}/${r[1].slice(5,7)}</div>${S.wk.length?S.wk.map(w=>{const v=wkSp(w,r),b=bar(v,w.cap);return`<button class="g" data-a="wkEdit" data-x="${w.id}"><i class="${b.k}" style="width:${b.w}%"></i><span>${esc(wkName(w))}<small>${fmt(v)} / ${fmt(w.cap)}</small></span><span class="r">${v>w.cap?'vượt '+fmt(v-w.cap):'còn '+fmt(w.cap-v)}<small>${b.p}%</small></span></button>`}).join(''):'<div class="mut" style="margin:6px 0">Chưa có trần tuần. Đặt cho cafe, ăn uống hoặc bất kỳ hạng mục nào.</div>'}<button class="b w" data-a="wkAdd" style="width:100%;margin-top:10px">+ Đặt trần tuần</button></div>`}
+let av='debt',FM=null;
+const dif=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5),fmtD=d=>d?d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+function openForm(title,fl,cb,del){FM={fl,cb,del};$('#shc').innerHTML=`<div class="bar"><h2>${title}</h2><button class="mut" data-a="close">Đóng</button></div>`+fl.map(f=>`<div class="lbl">${f.l}</div><input type="${f.t||'text'}" id="f_${f.k}" value="${esc(f.v)}" autocomplete="off">`).join('')+`<button class="b" data-a="fsave" style="width:100%;margin-top:6px">Lưu</button>${del?`<button class="mut" data-a="fdel" style="display:block;margin:12px auto 0;text-decoration:underline">Xóa mục này</button>`:''}`;$('#sh').hidden=false}
+function savForm(b){const n=!b;b=b||{n:'',p:'',r:'',o:today(),e:''};
+  openForm(n?'Thêm sổ tiết kiệm':'Sửa sổ tiết kiệm',[{k:'n',l:'Tên sổ (VD: Techcombank 12 tháng)',v:b.n},{k:'p',l:'Số tiền gốc (VD: 50tr)',v:b.p},{k:'r',l:'Lãi suất (%/năm)',v:b.r},{k:'o',l:'Ngày mở',v:b.o,t:'date'},{k:'e',l:'Ngày đến hạn',v:b.e,t:'date'}],o=>{const p=parse(o.p),r=parseFloat(o.r.replace(',','.'));if(!o.n||!(p>0)||!(r>=0)||!o.o||!o.e)return'Điền đủ tên, số tiền, lãi suất, ngày mở và ngày đến hạn.';if(o.e<=o.o)return'Ngày đến hạn phải sau ngày mở.';const x=n?{id:Date.now()}:b;Object.assign(x,{n:o.n,p,r,o:o.o,e:o.e});if(n)S.sav.push(x)},n?null:()=>{S.sav=S.sav.filter(q=>q!==b)})}
+function invForm(b){const n=!b;b=b||{n:'',k:'',c:'',v:'',d:today(),note:''};
+  openForm(n?'Thêm khoản đầu tư':'Sửa khoản đầu tư',[{k:'n',l:'Tên khoản đầu tư (VD: Cổ phiếu PVS)',v:b.n},{k:'k',l:'Loại (cổ phiếu, quỹ, vàng...)',v:b.k||''},{k:'c',l:'Số tiền đã bỏ ra (VD: 3,5tr)',v:b.c},{k:'v',l:'Giá trị hiện tại (để trống nếu bằng số vốn)',v:b.v},{k:'d',l:'Ngày mua',v:b.d||'',t:'date'},{k:'note',l:'Ghi chú',v:b.note||''}],o=>{const c=parse(o.c),v=o.v?parse(o.v):c;if(!o.n||!(c>=0)||!(v>=0))return'Điền tên, số vốn và giá trị hiện tại hợp lệ.';const x=n?{id:Date.now()}:b;Object.assign(x,{n:o.n,k:o.k,c,v,d:o.d,note:o.note});if(n)S.inv.push(x)},n?null:()=>{S.inv=S.inv.filter(q=>q!==b)})}
+function assetV(){return`<div style="margin:6px 0 12px">${[['debt','Thẻ & nợ'],['sav','Tiết kiệm'],['inv','Đầu tư']].map(x=>`<button class="chip ${av===x[0]?'on':''}" data-a="av" data-x="${x[0]}">${x[1]}</button>`).join('')}</div>`+({debt:debtV,sav:savV,inv:invV})[av]()}
+function savV(){
+  const t=today();let tot=0,acc=0,full=0;
+  const L=S.sav.map(b=>{const days=Math.max(0,dif(b.o,b.e)),run=Math.min(Math.max(0,dif(b.o,t)),days),ia=Math.round(b.p*b.r/100*run/365),ifull=Math.round(b.p*b.r/100*days/365),left=dif(t,b.e),pc=days?Math.round(run/days*100):100;tot+=b.p;acc+=ia;full+=ifull;
+    return`<div class="c" data-a="savEdit" data-x="${b.id}" style="cursor:pointer"><div class="bar"><h2>${esc(b.n)}</h2><b>${fmt(b.p)}</b></div><div class="g" style="cursor:inherit"><i style="width:${pc}%"></i><span>Lãi suất ${b.r}%/năm<small>${fmtD(b.o)} đến ${fmtD(b.e)} (${days} ngày)</small></span><span class="r">${left>0?'còn '+left+' ngày':'đã đến hạn'}<small>${pc}% kỳ hạn</small></span></div><div class="row"><span>Lãi nhận đến nay (${run} ngày)</span><b class="pos">+${fmt(ia)}</b></div><div class="row" style="border:0"><span>Lãi khi đến hạn</span><b class="pos">+${fmt(ifull)}</b></div><div class="mut">Gốc và lãi nhận về khi đến hạn: ${fmt(b.p+ifull)}</div></div>`}).join('');
+  return`<h1>Tiết kiệm</h1><div class="c"><div class="row"><span>Tổng tiền gửi</span><b>${fmt(tot)}</b></div><div class="row"><span>Lãi đã tích lũy đến nay</span><b class="pos">+${fmt(acc)}</b></div><div class="row" style="border:0"><span>Lãi dự kiến khi các sổ đến hạn</span><b class="pos">+${fmt(full)}</b></div><div class="mut">Lãi = gốc × lãi suất × số ngày ÷ 365.</div></div>${L||'<div class="mut" style="margin-bottom:12px">Chưa có sổ tiết kiệm nào.</div>'}<button class="b" data-a="savAdd" style="width:100%">+ Thêm sổ tiết kiệm</button>`}
+function invV(){let c=0,v=0;
+  const L=S.inv.map(x=>{c+=x.c;v+=x.v;const p=x.v-x.c;return`<div class="t" data-a="invEdit" data-x="${x.id}" style="cursor:pointer"><span class="e">📈</span><span class="m"><b>${esc(x.n)}</b><span>${esc(x.k||'')}${x.d?' · mua '+fmtD(x.d):''}${x.note?' · '+esc(x.note):''}</span><span>Vốn ${fmt(x.c)} · Giá trị ${fmt(x.v)}</span></span><b class="${p<0?'neg':'pos'}">${p<0?'':'+'}${fmt(p)}<br><small>${x.c?(p/x.c*100).toFixed(1)+'%':''}</small></b></div>`}).join('');
+  const p=v-c;return`<h1>Đầu tư</h1><div class="c"><div class="row"><span>Tổng vốn đã bỏ ra</span><b>${fmt(c)}</b></div><div class="row"><span>Giá trị hiện tại</span><b>${fmt(v)}</b></div><div class="row" style="border:0"><span>Lãi / lỗ</span><b class="${p<0?'neg':'pos'}">${p<0?'':'+'}${fmt(p)}${c?' ('+(p/c*100).toFixed(1)+'%)':''}</b></div><div class="mut">Chạm vào từng khoản để cập nhật giá trị hiện tại.</div></div>${L||'<div class="mut" style="margin-bottom:12px">Chưa có khoản đầu tư nào.</div>'}<button class="b" data-a="invAdd" style="width:100%">+ Thêm khoản đầu tư</button>`}
 function debtV(){
   const now=today(),cm=now.slice(0,7),pm=pmo(cm),pe=pend(cm),
   li=interest(pm),done=S.tx.some(t=>t.i==='Lãi thấu chi'&&t.note==='Lãi tháng '+pm.slice(5)+'/'+pm.slice(0,4)),lm=pm.slice(5)+'/'+pm.slice(0,4);
@@ -226,6 +242,14 @@ const nz=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,
 function pv(){const a=parse($('#amt').value);$('#pvw').textContent=a>0?'= '+fmt(a):''}
 function qs(v){const q=nz(v.trim());$('#qr').innerHTML=q?(S.g.flatMap(g=>g.it.filter(n=>nz(n).includes(q)||nz(g.n).includes(q)).map(n=>`<button class="chip" data-a="pick" data-x="${esc(g.id)}" data-y="${esc(n)}">${g.e} ${esc(n)} <em>${esc(g.n)}</em></button>`)).join('')||'<div class="mut">Không tìm thấy hạng mục.</div>'):''}
 const act={
+  av(x){av=x;R()},
+  goSav(){view='debt';av='sav';R();scrollTo(0,0)},
+  savAdd(){savForm()},
+  savEdit(x){savForm(S.sav.find(b=>String(b.id)===x))},
+  invAdd(){invForm()},
+  invEdit(x){invForm(S.inv.find(b=>String(b.id)===x))},
+  fsave(){const o={};FM.fl.forEach(f=>o[f.k]=$('#f_'+f.k).value.trim());const e=FM.cb(o);if(e){alert(e);return}save();$('#sh').hidden=true;R()},
+  fdel(){if(confirm('Xóa mục này?')){FM.del();save();$('#sh').hidden=true;R()}},
   recDo(x){const r=S.rec.find(q=>String(q.id)===x);sd={t:'chi',a:String(r.a),g:r.g,i:r.i,s:r.s||'cash',d:today(),note:r.n,r:r.id};drawSheet();$('#sh').hidden=false},
   recSkip(x){S.skip[x+'|'+today().slice(0,7)]=1;save();R()},
   recEdit(x){const r=S.rec.find(q=>String(q.id)===x),v=prompt('Số tiền mới cho '+r.n+' (gõ xoa để xóa khoản định kỳ):',r.a);if(v===null)return;if(nz(v)==='xoa')S.rec=S.rec.filter(q=>q!==r);else{const n=parse(v);if(n>0)r.a=n;const f=prompt('Nhắc từ ngày:',r.from);if(f&&+f>0)r.from=+f;r.to=+prompt('Hạn ngày (trống nếu không có):',r.to||'')||0;r.end=(prompt('Kết thúc sau tháng (YYYY-MM, trống nếu không):',r.end||'')||'').trim()}save();R()},
