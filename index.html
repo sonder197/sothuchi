@@ -64,6 +64,38 @@ nav .fab{flex:none;width:54px;height:54px;border-radius:50%;background:var(--pin
 input[type=text],input[type=password],input[type=date],input[type=email]{width:100%;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:11px 12px;margin:0 0 10px}
 #amt{font:800 28px 'Baloo 2',sans-serif}
 .lbl{font-size:13px;color:var(--mut);margin:6px 0 4px}
+/* phone scale */
+html{-webkit-text-size-adjust:100%}
+body{font-size:14px;line-height:1.4;overflow-x:hidden}
+#app,#login{padding-left:12px;padding-right:12px;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.c{border-radius:16px;box-shadow:4px 4px 0 var(--pink);padding:13px 14px;margin-bottom:14px}
+.two .c{padding:10px 12px;box-shadow:3px 3px 0 var(--ink)}
+.two b{font-size:16px}
+h1{font-size:26px;margin:2px 0 8px}
+h2{font-size:17px;margin:0 0 6px}
+.tag{font-size:11px}
+.mut{font-size:12px}
+.b{font-size:14px;padding:10px 16px}
+.bar button.ar{font-size:22px;padding:0 10px}
+.dn{width:104px;height:104px}
+.dn:after{inset:22px}
+.lg ul{font-size:12px}
+.g{padding:8px 11px;margin-top:6px;border-radius:10px}
+.sub{padding:5px 12px;font-size:13px}
+.day{margin:10px 2px 3px}
+.day b{font-size:15px}
+.t{padding:7px 10px;margin-bottom:5px;border-radius:10px;gap:8px}
+.t .e{font-size:18px;width:32px;height:32px}
+.t .m span{font-size:11px}
+.chip{padding:4px 10px;margin:0 5px 5px 0;font-size:13px}
+.row{padding:8px 0}
+nav{padding:4px}
+nav button{font-size:11px;padding:6px 0}
+nav .fab{width:46px;height:46px;font-size:26px;margin:-24px 6px 0}
+#sh>div{padding:14px 14px calc(14px + env(safe-area-inset-bottom));overflow-x:hidden}
+input[type=text],input[type=password],input[type=date],input[type=email]{font-size:16px;padding:9px 11px;margin-bottom:8px}
+#amt{font-size:22px}
+.lbl{font-size:12px;margin:4px 0 3px}
 </style>
 </head>
 <body>
@@ -189,7 +221,7 @@ function set(){
   return`<h1>Cài đặt</h1><div class="c"><button class="row" data-a="inc"><span>Mức thu dự kiến mỗi tháng</span><b>${fmt(S.inc)} ✎</b></button><button class="row" data-a="goal"><span>Mục tiêu tiết kiệm mỗi tháng</span><b>${fmt(S.goal)} ✎</b></button><button class="row" data-a="exp"><span>Xuất sao lưu (JSON)</span><b>↓</b></button><button class="row" data-a="expCsv"><span>Tải dữ liệu về (CSV, mở bằng Excel)</span><b>↓</b></button><button class="row" data-a="misa" style="border:0"><span>Nhập lịch sử từ file MISA (.xlsx)</span><b>↑</b></button><button class="row" data-a="impBtn"><span>Nhập sao lưu</span><b>↑</b></button><button class="row" data-a="out" style="border:0"><span>Đăng xuất</span><b>→</b></button></div><div class="c"><h2>Khoản định kỳ</h2><div class="mut">Đến ngày, app nhắc bạn xác nhận ghi khoản chi.</div>${S.rec.map(r=>`<button class="row" data-a="recEdit" data-x="${r.id}"><span>${esc(r.n)}<br><small class="mut">từ ngày ${r.from}${r.to?' đến '+r.to:''}${r.end?', hết '+r.end:''}</small></span><b>${fmt(r.a)} ✎</b></button>`).join('')}<div class="mut" style="margin-top:8px">Thêm khoản mới: mở một khoản chi trong Lịch sử và chọn "Đặt làm khoản định kỳ".</div></div>
   <div class="c mut">${FB.key?'Đang đồng bộ với Firebase.':'Đang ở chế độ offline: dữ liệu chỉ lưu trên trình duyệt này. Điền apiKey Firebase ở đầu file để đồng bộ.'}</div>`;
 }
-const eyeBtn=()=>`<div style="display:flex;justify-content:flex-end;margin:-4px 0 8px"><button class="chip" data-a="eye" aria-label="${hide?'Hiện số tiền':'Ẩn số tiền'}" style="margin:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>${hide?'<path d="M3 3l18 18"/>':''}</svg>${hide?'Đang ẩn số tiền':'Ẩn số tiền'}</button></div>`;
+const eyeBtn=()=>`<div style="display:flex;justify-content:flex-end;margin:-4px 0 8px"><button class="chip" data-a="eye" aria-label="${hide?'Hiện số tiền':'Ẩn số tiền'}" style="margin:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>${hide?'<path d="M3 3l18 18"/>':''}</svg>${hide?'Đang ẩn số tiền':'Ẩn số tiền'}</button></div>`;
 function R(){$('#v').innerHTML=eyeBtn()+({home,hist,cap,set,debt:assetV})[view]();['home','hist','cap','debt'].forEach(k=>$('#n-'+k).classList.toggle('on',k===view))}
 /* ---- thêm / sửa giao dịch ---- */
 function readSheet(){const a=$('#amt');if(a){sd.a=a.value;sd.note=$('#note').value;sd.d=$('#dt').value}}
@@ -197,7 +229,7 @@ function drawSheet(){
   const g=grp(sd.g);
   $('#shc').innerHTML=`<div class="bar"><h2>${sd.id?'Sửa khoản':'Thêm khoản'}</h2><button class="mut" data-a="close">Đóng</button></div>
   <div><button class="chip ${sd.t==='chi'?'on':''}" data-a="ty" data-x="chi">Chi</button><button class="chip ${sd.t==='thu'?'on':''}" data-a="ty" data-x="thu">Thu</button><button class="chip ${sd.t==='tra'?'on':''}" data-a="ty" data-x="tra">Trả nợ</button></div>
-  <input type="text" id="amt" inputmode="decimal" placeholder="Số tiền, VD: 35 rồi chạm k" value="${esc(sd.a)}" oninput="pv()" autocomplete="off">
+  <input type="text" id="amt" inputmode="decimal" placeholder="Số tiền (VD: 35 + k)" value="${esc(sd.a)}" oninput="pv()" autocomplete="off">
   <div style="margin:-2px 0 8px"><button class="chip" data-a="sfx" data-x="k">k</button><button class="chip" data-a="sfx" data-x="tr">tr</button><button class="chip" data-a="sfx" data-x="000">000</button><span class="mut" id="pvw"></span></div>
   ${sd.t==='tra'?`<div class="lbl">Trả cho</div>${S.acc.filter(a=>a.k!=='cash').map(a=>`<button class="chip ${sd.s===a.id?'on':''}" data-a="ps" data-x="${a.id}">${esc(a.n)}</button>`).join('')}<div class="mut">Ghi lại mỗi lần bạn dùng lương để trả thẻ hoặc trả gốc thấu chi.</div>`:sd.t==='chi'?`<input type="text" id="q" placeholder="Tìm hạng mục (VD: xăng, vietlott)" oninput="qs(this.value)" autocomplete="off"><div id="qr"></div><div class="lbl">Nhóm lớn</div>${S.g.map(x=>`<button class="chip ${sd.g===x.id?'on':''}" data-a="pg" data-x="${esc(x.id)}">${x.e} ${esc(x.n)}</button>`).join('')}${g?`<div class="lbl">Hạng mục trong ${esc(g.n)}</div>${g.it.map(n=>`<button class="chip ${sd.i===n?'on':''}" data-a="pi" data-x="${esc(n)}">${esc(n)}</button>`).join('')}`:''}<div class="lbl">Nguồn tiền</div>${S.acc.map(a=>`<button class="chip ${(sd.s||'cash')===a.id?'on':''}" data-a="ps" data-x="${a.id}">${esc(a.n)}</button>`).join('')}`
   :`<div class="lbl">Nguồn thu</div>${INC.map(x=>`<button class="chip ${sd.i===x[0]?'on':''}" data-a="pi" data-x="${esc(x[0])}">${x[0]}</button>`).join('')}`}
