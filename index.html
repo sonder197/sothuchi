@@ -119,7 +119,8 @@ const norm=d=>{d.tx=d.tx||[];d.saved=d.saved||{};d.acc=d.acc||DEF().acc;if(!d.re
 let S=norm(JSON.parse(ls.get('sct2')||'null')||DEF()),au=null,view='home',ym='',open={},sd={};
 const save=()=>{ls.set('sct2',JSON.stringify(S));if(au)fb('PUT',JSON.stringify(S)).catch(()=>{})};
 const $=s=>document.querySelector(s),p2=n=>String(n).padStart(2,'0');
-const fmt=n=>Math.round(n).toLocaleString('vi-VN')+'đ';
+let hide=ls.get('hide')==='1';
+const fmt=n=>hide?'••••••':Math.round(n).toLocaleString('vi-VN')+'đ';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const parse=t=>{let v=String(t).toLowerCase().replace(/\s/g,'').replace(',','.');if(/^\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');const m=/(k|tr|m)$/.test(v)?(/k$/.test(v)?1e3:1e6):1;return Math.round(parseFloat(v)*m)};
@@ -188,7 +189,8 @@ function set(){
   return`<h1>Cài đặt</h1><div class="c"><button class="row" data-a="inc"><span>Mức thu dự kiến mỗi tháng</span><b>${fmt(S.inc)} ✎</b></button><button class="row" data-a="goal"><span>Mục tiêu tiết kiệm mỗi tháng</span><b>${fmt(S.goal)} ✎</b></button><button class="row" data-a="exp"><span>Xuất sao lưu (JSON)</span><b>↓</b></button><button class="row" data-a="expCsv"><span>Tải dữ liệu về (CSV, mở bằng Excel)</span><b>↓</b></button><button class="row" data-a="misa" style="border:0"><span>Nhập lịch sử từ file MISA (.xlsx)</span><b>↑</b></button><button class="row" data-a="impBtn"><span>Nhập sao lưu</span><b>↑</b></button><button class="row" data-a="out" style="border:0"><span>Đăng xuất</span><b>→</b></button></div><div class="c"><h2>Khoản định kỳ</h2><div class="mut">Đến ngày, app nhắc bạn xác nhận ghi khoản chi.</div>${S.rec.map(r=>`<button class="row" data-a="recEdit" data-x="${r.id}"><span>${esc(r.n)}<br><small class="mut">từ ngày ${r.from}${r.to?' đến '+r.to:''}${r.end?', hết '+r.end:''}</small></span><b>${fmt(r.a)} ✎</b></button>`).join('')}<div class="mut" style="margin-top:8px">Thêm khoản mới: mở một khoản chi trong Lịch sử và chọn "Đặt làm khoản định kỳ".</div></div>
   <div class="c mut">${FB.key?'Đang đồng bộ với Firebase.':'Đang ở chế độ offline: dữ liệu chỉ lưu trên trình duyệt này. Điền apiKey Firebase ở đầu file để đồng bộ.'}</div>`;
 }
-function R(){$('#v').innerHTML=({home,hist,cap,set,debt:assetV})[view]();['home','hist','cap','debt'].forEach(k=>$('#n-'+k).classList.toggle('on',k===view))}
+const eyeBtn=()=>`<div style="display:flex;justify-content:flex-end;margin:-4px 0 8px"><button class="chip" data-a="eye" aria-label="${hide?'Hiện số tiền':'Ẩn số tiền'}" style="margin:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>${hide?'<path d="M3 3l18 18"/>':''}</svg>${hide?'Đang ẩn số tiền':'Ẩn số tiền'}</button></div>`;
+function R(){$('#v').innerHTML=eyeBtn()+({home,hist,cap,set,debt:assetV})[view]();['home','hist','cap','debt'].forEach(k=>$('#n-'+k).classList.toggle('on',k===view))}
 /* ---- thêm / sửa giao dịch ---- */
 function readSheet(){const a=$('#amt');if(a){sd.a=a.value;sd.note=$('#note').value;sd.d=$('#dt').value}}
 function drawSheet(){
@@ -249,6 +251,7 @@ const nz=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,
 function pv(){const a=parse($('#amt').value);$('#pvw').textContent=a>0?'= '+fmt(a):''}
 function qs(v){const q=nz(v.trim());$('#qr').innerHTML=q?(S.g.flatMap(g=>g.it.filter(n=>nz(n).includes(q)||nz(g.n).includes(q)).map(n=>`<button class="chip" data-a="pick" data-x="${esc(g.id)}" data-y="${esc(n)}">${g.e} ${esc(n)} <em>${esc(g.n)}</em></button>`)).join('')||'<div class="mut">Không tìm thấy hạng mục.</div>'):''}
 const act={
+  eye(){hide=!hide;ls.set('hide',hide?'1':'0');R()},
   av(x){av=x;R()},
   goSav(){view='debt';av='sav';R();scrollTo(0,0)},
   savAdd(){savForm()},
