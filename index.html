@@ -96,6 +96,13 @@ nav .fab{width:46px;height:46px;font-size:26px;margin:-24px 6px 0}
 input[type=text],input[type=password],input[type=date],input[type=email]{font-size:16px;padding:9px 11px;margin-bottom:8px}
 #amt{font-size:22px}
 .lbl{font-size:12px;margin:4px 0 3px}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px}
+.kp[hidden]{display:none}
+.kp button{height:42px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);font:600 17px 'Be Vietnam Pro',system-ui,sans-serif}
+.kp button.o{background:var(--soft)}
+.kp button.x{grid-row:span 2;height:auto;background:var(--pink);color:#401c2e}
+.kp button:active{transform:translate(1px,1px)}
+#amt{caret-color:transparent}
 </style>
 </head>
 <body>
@@ -224,13 +231,14 @@ function set(){
 const eyeBtn=()=>`<div style="display:flex;justify-content:flex-end;margin:-4px 0 8px"><button class="chip" data-a="eye" aria-label="${hide?'Hiện số tiền':'Ẩn số tiền'}" style="margin:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>${hide?'<path d="M3 3l18 18"/>':''}</svg>${hide?'Đang ẩn số tiền':'Ẩn số tiền'}</button></div>`;
 function R(){$('#v').innerHTML=eyeBtn()+({home,hist,cap,set,debt:assetV})[view]();['home','hist','cap','debt'].forEach(k=>$('#n-'+k).classList.toggle('on',k===view))}
 /* ---- thêm / sửa giao dịch ---- */
-function readSheet(){const a=$('#amt');if(a){sd.a=a.value;sd.note=$('#note').value;sd.d=$('#dt').value}}
+function readSheet(){kpOn=false;const a=$('#amt');if(a){sd.a=a.value;sd.note=$('#note').value;sd.d=$('#dt').value}}
 function drawSheet(){
   const g=grp(sd.g);
   $('#shc').innerHTML=`<div class="bar"><h2>${sd.id?'Sửa khoản':'Thêm khoản'}</h2><button class="mut" data-a="close">Đóng</button></div>
   <div><button class="chip ${sd.t==='chi'?'on':''}" data-a="ty" data-x="chi">Chi</button><button class="chip ${sd.t==='thu'?'on':''}" data-a="ty" data-x="thu">Thu</button><button class="chip ${sd.t==='tra'?'on':''}" data-a="ty" data-x="tra">Trả nợ</button></div>
-  <input type="text" id="amt" inputmode="decimal" placeholder="Số tiền (VD: 35 + k)" value="${esc(sd.a)}" oninput="pv()" autocomplete="off">
-  <div style="margin:-2px 0 8px"><button class="chip" data-a="sfx" data-x="k">k</button><button class="chip" data-a="sfx" data-x="tr">tr</button><button class="chip" data-a="sfx" data-x="000">000</button><span class="mut" id="pvw"></span></div>
+  <input type="text" id="amt" inputmode="none" readonly onclick="kpShow()" placeholder="Nhập số tiền" value="${esc(sd.a)}" autocomplete="off">
+  <div style="margin:-2px 0 8px"><button class="chip" data-a="sfx" data-x="k">k</button><button class="chip" data-a="sfx" data-x="tr">tr</button><span class="mut" id="pvw"></span></div>
+  <div class="kp" id="kp" ${kpOn?'':'hidden'}>${['C','÷','×','⌫','7','8','9','-','4','5','6','+','1','2','3','Xong','0','000',','].map(k=>`<button data-a="key" data-x="${k}" class="${'C÷×⌫-+'.includes(k)?'o':k==='Xong'?'x':''}">${k}</button>`).join('')}</div>
   ${sd.t==='tra'?`<div class="lbl">Trả cho</div>${S.acc.filter(a=>a.k!=='cash').map(a=>`<button class="chip ${sd.s===a.id?'on':''}" data-a="ps" data-x="${a.id}">${esc(a.n)}</button>`).join('')}<div class="mut">Ghi lại mỗi lần bạn dùng lương để trả thẻ hoặc trả gốc thấu chi.</div>`:sd.t==='chi'?`<input type="text" id="q" placeholder="Tìm hạng mục (VD: xăng, vietlott)" oninput="qs(this.value)" autocomplete="off"><div id="qr"></div><div class="lbl">Nhóm lớn</div>${S.g.map(x=>`<button class="chip ${sd.g===x.id?'on':''}" data-a="pg" data-x="${esc(x.id)}">${x.e} ${esc(x.n)}</button>`).join('')}${g?`<div class="lbl">Hạng mục trong ${esc(g.n)}</div>${g.it.map(n=>`<button class="chip ${sd.i===n?'on':''}" data-a="pi" data-x="${esc(n)}">${esc(n)}</button>`).join('')}`:''}<div class="lbl">Nguồn tiền</div>${S.acc.map(a=>`<button class="chip ${(sd.s||'cash')===a.id?'on':''}" data-a="ps" data-x="${a.id}">${esc(a.n)}</button>`).join('')}`
   :`<div class="lbl">Nguồn thu</div>${INC.map(x=>`<button class="chip ${sd.i===x[0]?'on':''}" data-a="pi" data-x="${esc(x[0])}">${x[0]}</button>`).join('')}`}
   <div class="lbl">Ngày</div><input type="date" id="dt" value="${esc(sd.d)}"><input type="text" id="note" placeholder="Ghi chú (không bắt buộc)" value="${esc(sd.note)}" autocomplete="off">
@@ -280,7 +288,17 @@ function debtV(){
   return`<h1>Thẻ và thấu chi</h1><div class="c"><div class="row"><span>Tổng dư nợ</span><b class="neg">${fmt(tot)}</b></div><div class="row"><span>Tổng hạn mức</span><b>${fmt(lim)}</b></div><div class="row" style="border:0"><span>Cần chuẩn bị từ lương tháng này (thẻ và lãi)</span><b>${fmt(due)}</b></div></div>`+L;
 }
 const nz=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
-function pv(){const a=parse($('#amt').value);$('#pvw').textContent=a>0?'= '+fmt(a):''}
+let kpOn=false;
+function calc(t){const tk=String(t).toLowerCase().replace(/\s/g,'').match(/[\d.,]+(?:k|tr|m)?|[+\-×÷]/g);if(!tk)return NaN;
+  const N=[],O=[];let ex=true;
+  for(const k of tk){if(/^[+\-×÷]$/.test(k)){if(ex)continue;O.push(k);ex=true}else{N.push(parse(k));ex=false}}
+  if(ex)O.pop();
+  if(!N.length||N.some(isNaN))return NaN;
+  const n=[N[0]],o=[];O.forEach((q,i)=>{const v=N[i+1];if(q==='×')n[n.length-1]*=v;else if(q==='÷')n[n.length-1]/=v;else{o.push(q);n.push(v)}});
+  let r=n[0];o.forEach((q,i)=>{r+=q==='-'?-n[i+1]:n[i+1]});return isFinite(r)?Math.round(r):NaN}
+function pv(){const a=calc($('#amt').value);$('#pvw').textContent=a>0?'= '+a.toLocaleString('vi-VN')+'đ':''}
+function kpShow(){kpOn=true;const k=$('#kp');if(k)k.hidden=false}
+function kpHide(){kpOn=false;const k=$('#kp');if(k)k.hidden=true}
 function qs(v){const q=nz(v.trim());$('#qr').innerHTML=q?(S.g.flatMap(g=>g.it.filter(n=>nz(n).includes(q)||nz(g.n).includes(q)).map(n=>`<button class="chip" data-a="pick" data-x="${esc(g.id)}" data-y="${esc(n)}">${g.e} ${esc(n)} <em>${esc(g.n)}</em></button>`)).join('')||'<div class="mut">Không tìm thấy hạng mục.</div>'):''}
 const act={
   eye(){hide=!hide;ls.set('hide',hide?'1':'0');R()},
@@ -295,12 +313,21 @@ const act={
   recDo(x){const r=S.rec.find(q=>String(q.id)===x);sd={t:'chi',a:String(r.a),g:r.g,i:r.i,s:r.s||'cash',d:today(),note:r.n,r:r.id};drawSheet();$('#sh').hidden=false},
   recSkip(x){S.skip[x+'|'+today().slice(0,7)]=1;save();R()},
   recEdit(x){const r=S.rec.find(q=>String(q.id)===x),v=prompt('Số tiền mới cho '+r.n+' (gõ xoa để xóa khoản định kỳ):',r.a);if(v===null)return;if(nz(v)==='xoa')S.rec=S.rec.filter(q=>q!==r);else{const n=parse(v);if(n>0)r.a=n;const f=prompt('Nhắc từ ngày:',r.from);if(f&&+f>0)r.from=+f;r.to=+prompt('Hạn ngày (trống nếu không có):',r.to||'')||0;r.end=(prompt('Kết thúc sau tháng (YYYY-MM, trống nếu không):',r.end||'')||'').trim()}save();R()},
-  mkRec(){readSheet();const n=prompt('Tên khoản định kỳ:',sd.note||sd.i);if(!n)return;const f=+prompt('Nhắc từ ngày (1 đến 31):',+sd.d.slice(8)||1)||1,t=+prompt('Hạn ngày (trống nếu không có):','')||0;S.rec.push({id:Date.now(),n:n.trim(),a:parse(sd.a),g:sd.g,i:sd.i,s:sd.s||'cash',from:f,to:t});save();alert('Đã thêm vào Khác → Khoản định kỳ.')},
+  mkRec(){readSheet();const n=prompt('Tên khoản định kỳ:',sd.note||sd.i);if(!n)return;const f=+prompt('Nhắc từ ngày (1 đến 31):',+sd.d.slice(8)||1)||1,t=+prompt('Hạn ngày (trống nếu không có):','')||0;S.rec.push({id:Date.now(),n:n.trim(),a:calc(sd.a),g:sd.g,i:sd.i,s:sd.s||'cash',from:f,to:t});save();alert('Đã thêm vào Khác → Khoản định kỳ.')},
   wkAdd(){const q=nz(prompt('Đặt trần tuần cho nhóm hoặc hạng mục nào? (VD: cafe, ăn uống)')||'');if(!q)return;let c=[];const f=m=>S.g.forEach(g=>{if(m(nz(g.n)))c.push([g.id,'',g.n]);g.it.forEach(n=>{if(m(nz(n)))c.push([g.id,n,n])})});f(x=>x===q);if(!c.length)f(x=>x.includes(q));if(c.length!==1){alert(c.length?'Có nhiều kết quả: '+c.map(x=>x[2]).join(', ')+'. Gõ rõ hơn.':'Không tìm thấy hạng mục này.');return}const n=parse(prompt('Trần mỗi tuần cho '+c[0][2]+' (VD: 150k):')||'');if(n>0){S.wk.push({id:Date.now(),g:c[0][0],i:c[0][1],cap:n});save();R()}},
   wkEdit(x){const w=S.wk.find(q=>String(q.id)===x),v=prompt('Trần tuần mới cho '+wkName(w)+' (gõ xoa để xóa):',w.cap);if(v===null)return;if(nz(v)==='xoa')S.wk=S.wk.filter(q=>q!==w);else{const n=parse(v);if(n>0)w.cap=n}save();R()},
   expCsv(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',L=['Ngày,Loại,Nhóm,Hạng mục,Nguồn,Số tiền,Ghi chú'].concat(S.tx.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(t=>[t.d,t.t==='chi'?'Chi':t.t==='thu'?'Thu':'Trả nợ',(grp(t.g)||{}).n||'',t.i||'',(sacc(t.s||(t.t==='chi'?'cash':''))||{}).n||'',t.a,t.note].map(q).join(',')));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\n')],{type:'text/csv'}));a.download='so-chi-tieu-'+today()+'.csv';a.click()},
   misa(){$('#xf').click()},
-  sfx(x){const a=$('#amt');a.value+=x;pv();a.focus()},
+  key(x){const a=$('#amt');let v=a.value;
+    if(x==='C')v='';
+    else if(x==='⌫')v=v.slice(0,-1);
+    else if(x==='Xong'){const r=calc(v);if(!isNaN(r))a.value=String(r);pv();kpHide();return}
+    else if(/^[+\-×÷]$/.test(x)){if(!v)return;v=/[+\-×÷]$/.test(v)?v.slice(0,-1)+x:v+x}
+    else if(x===','){const l=v.split(/[+\-×÷]/).pop();if(!l||l.includes(','))return;v+=x}
+    else if(x==='000'&&!v)return;
+    else v+=x;
+    a.value=v;pv()},
+  sfx(x){const a=$('#amt');a.value+=x;pv()},
   pick(x,y){readSheet();sd.g=x;sd.i=y;drawSheet()},
   ps(x){readSheet();sd.s=x;drawSheet()},
   payNow(x,y){sd={t:'tra',a:String(y||''),s:x,d:today(),note:'',g:'',i:''};drawSheet();$('#sh').hidden=false},
@@ -309,12 +336,12 @@ const act={
   tab(x){if(x!==view)hq='';view=x;R();scrollTo(0,0)},
   shift(x){const[y,m]=ym.split('-').map(Number),d=new Date(y,m-1+Number(x),1);ym=d.getFullYear()+'-'+p2(d.getMonth()+1);R()},
   open(x){open[x]=!open[x];R()},
-  sheet(x){const t=S.tx.find(q=>String(q.id)===x);sd=t?{...t,a:String(t.a)}:{t:'chi',a:'',g:'',i:'',s:'cash',d:today(),note:''};drawSheet();$('#sh').hidden=false;setTimeout(()=>{const a=$('#amt');if(a&&!t)a.focus()},50)},
-  close(){$('#sh').hidden=true},
+  sheet(x){const t=S.tx.find(q=>String(q.id)===x);sd=t?{...t,a:String(t.a)}:{t:'chi',a:'',g:'',i:'',s:'cash',d:today(),note:''};kpOn=!t;drawSheet();$('#sh').hidden=false},
+  close(){kpOn=false;$('#sh').hidden=true},
   ty(x){readSheet();sd.t=x;sd.g='';sd.i='';sd.s=x==='chi'?'cash':'';drawSheet()},
   pg(x){readSheet();sd.g=x;sd.i='';drawSheet()},
   pi(x){readSheet();sd.i=x;drawSheet()},
-  saveTx(){readSheet();const a=parse(sd.a);if(!(a>0)){$('#amt').focus();return}
+  saveTx(){readSheet();const a=calc(sd.a);if(!(a>0)){$('#amt').focus();return}
     if(sd.t==='chi'&&(!sd.g||!sd.i)){alert('Chọn nhóm lớn và hạng mục cho khoản chi này.');return}
     if(sd.t==='thu'&&!sd.i){alert('Chọn nguồn thu.');return}
     if(sd.t==='tra'&&!sd.s){alert('Chọn thẻ hoặc thấu chi cần trả.');return}
@@ -350,6 +377,8 @@ async function misaImp(e){const f=e.target.files[0];e.target.value='';if(!f)retu
 function imp(e){const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.g||!d.tx)throw 0;S=norm(d);save();R()}catch(x){alert('File sao lưu không hợp lệ. Hãy chọn file .json đã xuất từ app này.')}});e.target.value=''}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&act[t.dataset.a])act[t.dataset.a](t.dataset.x,t.dataset.y)});
 $('#sh').addEventListener('click',e=>{if(e.target.id==='sh')act.close()});
+$('#sh').addEventListener('focusin',e=>{if(e.target.id!=='amt'&&$('#kp'))kpHide()});
+$('#sh').addEventListener('keydown',e=>{if(document.activeElement.id!=='amt')return;const M={'*':'×','/':'÷',x:'×',Backspace:'⌫',Enter:'Xong',Delete:'C'},k=M[e.key]||e.key;if(/^[0-9,+\-×÷]$/.test(k)||k==='⌫'||k==='Xong'||k==='C'){e.preventDefault();act.key(k)}});
 initLogin();
 </script>
 </body>
